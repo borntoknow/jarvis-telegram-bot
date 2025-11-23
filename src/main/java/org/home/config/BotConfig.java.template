@@ -1,0 +1,80 @@
+package org.home.config;
+
+/**
+ * Configuration class for the Telegram bot.
+ * Centralizes all configuration values.
+ * 
+ * SETUP INSTRUCTIONS:
+ * 1. Copy this file to BotConfig.java
+ * 2. Replace the placeholder values below with your actual credentials
+ * 3. BotConfig.java is in .gitignore to prevent exposing secrets
+ */
+public class BotConfig {
+    
+    // Telegram Bot Configuration
+    private static final String BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN_HERE";
+    private static final long ALLOWED_USER_ID = 0L; // Your Telegram user ID
+    
+    // OpenRouter API Configuration
+    private static final String OPENROUTER_API_KEY = "YOUR_OPENROUTER_API_KEY_HERE";
+    
+    // History Configuration
+    private static final int MAX_HISTORY_SIZE = 30;
+    
+    // Timeout Configuration (in seconds)
+    private static final int HTTP_CONNECT_TIMEOUT = 60;
+    private static final int HTTP_READ_TIMEOUT = 60;
+    private static final int HTTP_WRITE_TIMEOUT = 60;
+    
+    // Model Selection Configuration
+    private static final int MODEL_CACHE_DURATION_MINUTES = 10;
+    private static final String FALLBACK_MODEL = "google/gemini-2.0-flash-exp:free";
+    
+    // System Prompt
+    private static final String SYSTEM_PROMPT = 
+        "You are Jarvis, a helpful and intelligent assistant. You answer concisely and wittily. " +
+        "**ВАЖНО: Всегда отвечай на русском языке (IMPORTANT: Always respond in Russian language).** " +
+        "If the user provides a link, the system will fetch the content and append it to the user's message. " +
+        "Use this content to answer the user's request. Do not say you cannot access the internet; the content is right there.";
+    
+    // Getters
+    public static String getBotToken() {
+        return BOT_TOKEN;
+    }
+    
+    public static long getAllowedUserId() {
+        return ALLOWED_USER_ID;
+    }
+    
+    public static String getOpenRouterApiKey() {
+        return OPENROUTER_API_KEY;
+    }
+    
+    public static int getMaxHistorySize() {
+        return MAX_HISTORY_SIZE;
+    }
+    
+    public static int getHttpConnectTimeout() {
+        return HTTP_CONNECT_TIMEOUT;
+    }
+    
+    public static int getHttpReadTimeout() {
+        return HTTP_READ_TIMEOUT;
+    }
+    
+    public static int getHttpWriteTimeout() {
+        return HTTP_WRITE_TIMEOUT;
+    }
+    
+    public static int getModelCacheDurationMinutes() {
+        return MODEL_CACHE_DURATION_MINUTES;
+    }
+    
+    public static String getFallbackModel() {
+        return FALLBACK_MODEL;
+    }
+    
+    public static String getSystemPrompt() {
+        return SYSTEM_PROMPT;
+    }
+}
