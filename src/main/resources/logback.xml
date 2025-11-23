@@ -1,15 +1,12 @@
 <configuration scan="true">
     <!-- Ежедневное вращение файлов логов -->
     <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <!-- Текущий активный файл лога -->
-        <file>logs/bot.log</file>
-        
-        <!-- Политика вращения: по времени и размеру -->
+        <file>logs/bot-current.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <!-- Шаблон имени файлов: дата и порядковый номер (%i) -->
+            <!-- Шаблон имени файлов: дата и порядковый номер -->
             <fileNamePattern>logs/bot-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
-            <!-- Максимальный размер одного файла перед созданием нового -->
-            <maxFileSize>10MB</maxFileSize>
+            <!-- Максимальный размер одного файла -->
+            <maxFileSize>100MB</maxFileSize>
             <!-- Максимальное количество дней хранения -->
             <maxHistory>30</maxHistory>
             <!-- Общий лимит размера всех логов -->

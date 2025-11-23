@@ -4,9 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.home.ai.OpenRouterClient;
+import org.home.ai.Orchestrator;
+import org.home.ai.OrchestratorResponse;
 import org.home.config.BotConfig;
 import org.home.config.Constants;
 import org.home.telegram.TelegramApiClient;
+import org.home.tools.TimeTool;
 import org.home.util.HistoryManager;
 import org.home.util.ImageUtil;
 import org.home.util.WebScraper;
@@ -22,6 +25,7 @@ public class TelegramBot {
 
     private final TelegramApiClient telegramApi;
     private final OpenRouterClient aiClient;
+    private final Orchestrator orchestrator;
     private final HistoryManager historyManager;
     private final ImageUtil imageUtil;
     private final WebScraper webScraper;
@@ -32,9 +36,13 @@ public class TelegramBot {
     public TelegramBot() {
         this.telegramApi = new TelegramApiClient();
         this.aiClient = new OpenRouterClient();
+        this.orchestrator = new Orchestrator(aiClient, aiClient.getModelSelector());
         this.historyManager = new HistoryManager(BotConfig.getMaxHistorySize());
         this.imageUtil = new ImageUtil(telegramApi.getClient());
         this.webScraper = new WebScraper();
+
+        // Register tools
+        orchestrator.registerTool(new TimeTool());
     }
 
     public void start() {
@@ -184,14 +192,21 @@ public class TelegramBot {
                 history.add(multimodalMsg);
             }
 
-            String response;
-            if (base64Image != null) {
-                logger.info("Image detected, using vision model");
-                String visionModel = aiClient.getModelSelector().getBestVisionModel();
-                response = aiClient.getChatResponse(history, BotConfig.getSystemPrompt(), visionModel);
-            } else {
-                response = aiClient.getChatResponse(history, BotConfig.getSystemPrompt());
+            // Use Orchestrator to analyze and select model
+            logger.info("Using Orchestrator to analyze request");
+            OrchestratorResponse orchResponse = orchestrator.analyze(textToStore, base64Image != null);
+            logger.info("Orchestrator selected model: {}, tools executed: {}",
+                    orchResponse.getSelectedModel(), orchResponse.getToolResults().keySet());
+
+            // Add tool results to context if any
+            String enrichedPrompt = BotConfig.getSystemPrompt();
+            if (!orchResponse.getToolResults().isEmpty()) {
+                enrichedPrompt += orchResponse.buildToolContext();
+                logger.info("Enriched prompt with tool context");
             }
+
+            // Get response using orchestrator-selected model
+            String response = aiClient.getChatResponse(history, enrichedPrompt, orchResponse.getSelectedModel());
 
             historyManager.addToHistory(chatId, "assistant", response);
 
